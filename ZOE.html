@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ZOE con tulipanes</title>
+  <style>
+    body {
+      margin:0;
+      font-family: system-ui, sans-serif;
+      background: linear-gradient(to bottom, #ffe4ec, #fff);
+      overflow-x: hidden;
+      position: relative;
+      min-height: 100vh;
+    }
+
+    /* --- Brillitos de fondo --- */
+    .brillo {
+      position: fixed;
+      width: 6px;
+      height: 6px;
+      background: #fff;
+      border-radius: 50%;
+      box-shadow: 0 0 10px #fff;
+      top: -10px;
+      animation: caerBrillo 10s linear infinite;
+      opacity: 0.8;
+      pointer-events: none;
+    }
+    @keyframes caerBrillo { to { transform: translateY(110vh); opacity: 0; } }
+
+    /* --- Contenedor de flores --- */
+    #flores {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: visible;
+      z-index: 0;
+    }
+
+    .flor {
+      position: absolute;
+      font-size: 24px;
+      opacity: 0;
+      transition: transform 6s linear, opacity 6s;
+    }
+    .flor.visible {
+      opacity: 1;
+      transform: translateY(200px) rotate(360deg);
+    }
+
+    /* --- Encabezado --- */
+    .header {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .header img { max-height: 150px; height:auto; }
+    .title {
+      font-size: clamp(40px, 6vw, 80px);
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      color: #d6336c;
+      margin: 0;
+      text-align: center;
+      text-shadow: 0 0 10px #ff85a1, 0 0 20px #ffb3c6;
+      animation: brillo 2s infinite alternate;
+    }
+    @keyframes brillo {
+      from { text-shadow: 0 0 5px #ff85a1, 0 0 10px #ffb3c6; }
+      to { text-shadow: 0 0 20px #ff4d6d, 0 0 40px #ffb3c6; }
+    }
+
+    /* --- Corazones flotando --- */
+    .corazon {
+      position: fixed;
+      top: -10px;
+      color: #ff4d6d;
+      font-size: 20px;
+      animation: caer 6s linear forwards;
+      pointer-events: none;
+    }
+    @keyframes caer { to { transform: translateY(110vh); opacity: 0; } }
+
+    /* --- Frases --- */
+    #frase {
+      text-align: center;
+      font-size: 1.5rem;
+      margin: 40px 20px;
+      color: #b3124c;
+      min-height: 40px;
+      border-right: 3px solid #b3124c;
+      white-space: nowrap;
+      overflow: hidden;
+      animation: blink 0.8s infinite;
+    }
+    @keyframes blink { 50% { border-color: transparent; } }
+
+    /* --- Carrusel --- */
+    .carrusel {
+      position: relative;
+      max-width: 400px;
+      margin: 40px auto;
+      overflow: hidden;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+    .carrusel img {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      opacity: 0;
+      transition: opacity 1.5s;
+    }
+    .carrusel img.active { opacity: 1; position: relative; }
+
+    /* --- Contador --- */
+    #contador {
+      text-align: center;
+      margin: 10px auto 10px auto;
+      font-size: 1.3rem;
+      color: #b3124c;
+      font-weight: bold;
+      padding: 20px 30px;
+      border: 3px dashed #d6336c;
+      border-radius: 20px;
+      display: inline-block;
+      background: #fff0f5;
+      box-shadow: 0 0 15px rgba(214,51,108,0.4);
+    }
+    #mensajeAmor {
+      text-align: center;
+      font-size: 1.1rem;
+      color: #ff4d6d;
+      margin: 10px auto 20px auto;
+      font-style: italic;
+      font-weight: bold;
+    }
+
+    /* --- Poema --- */
+    #poema {
+      text-align: center;
+      font-size: 1.3rem;
+      color: #d6336c;
+      font-family: 'Georgia', serif;
+      margin: 50px 20px;
+      min-height: 60px;
+      opacity: 0;
+      transition: opacity 1s;
+    }
+    #poema.visible { opacity: 1; }
+
+    /* --- Carta --- */
+    .sobre-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 80px 0;
+      flex-direction: column;
+      position: relative;
+      z-index: 1;
+    }
+    .sobre {
+      position: relative;
+      width: 280px;
+      height: 180px;
+      background: #d6336c;
+      border-radius: 8px;
+      cursor: pointer;
+      overflow: visible;
+    }
+    .sobre:before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0;
+      border-left: 140px solid transparent;
+      border-right: 140px solid transparent;
+      border-bottom: 90px solid #b3126c;
+    }
+    .carta {
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translate(-50%, 100%);
+      width: 260px;
+      background: #fff8f0;
+      border: 2px solid #d6336c;
+      border-radius: 8px;
+      padding: 20px;
+      font-size: 1rem;
+      color: #333;
+      font-family: 'Georgia', cursive;
+      line-height: 1.5;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+      transition: transform 1.5s ease-in-out, bottom 1.5s;
+      z-index: 10;
+    }
+    .carta h2 {
+      font-family: 'Brush Script MT', cursive;
+      color: #d6336c;
+      margin: 0 0 10px 0;
+      text-align: center;
+    }
+    .sobre.abierto .carta { transform: translate(-50%, -120%); bottom: 0; }
+
+    /* --- Gran Mensaje Final --- */
+    .final { text-align: center; margin: 80px 20px 100px; }
+    .final h2 { font-size: 2.5rem; color: #d6336c; text-shadow: 0 0 10px #ff99b3; }
+    .final p { font-size: 1.5rem; color: #b3124c; font-family: Georgia, serif; margin-top: 15px; }
+
+    /* --- Línea del tiempo --- */
+    .timeline { max-width: 600px; margin: 50px auto; padding: 0 20px; }
+    .evento { border-left: 4px solid #d6336c; margin: 10px 0; padding: 10px; border-radius: 8px; background: #fff; font-family: Georgia, serif; color: #b3124c; }
+
+    /* --- Caja polaroid --- */
+    .polaroid-container {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 20px;
+      margin: 50px auto;
+      max-width: 800px;
+    }
+    .polaroid {
+      background: white;
+      padding: 10px 10px 30px 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      transform: rotate(-2deg);
+      transition: transform 0.3s;
+      border: 1px solid #ddd;
+    }
+    .polaroid img { width: 200px; height: auto; display: block; }
+    .polaroid p { text-align: center; font-family: 'Georgia', serif; color: #b3124c; margin-top: 10px; }
+    .polaroid:hover { transform: scale(1.05) rotate(0deg); }
+  </style>
+</head>
+<body>
+
+<div id="flores"></div>
+
+<!-- Encabezado -->
+<div class="header">
+  <img src="tulipan.png" alt="Tulipán">
+  <h1 class="title">ZOE</h1>
+  <img src="tulipan.png" alt="Tulipán">
+</div>
+
+<!-- Frases -->
+<div id="frase"></div>
+
+<!-- Carrusel -->
+<div class="carrusel">
+  <img src="WhatsApp Image 2025-08-20 at 3.57.11 PM.jpeg" class="active" alt="Recuerdo 1">
+  <img src="WhatsApp Image 2025-08-16 at 1.17.02 PM.jpeg" alt="Recuerdo 2">
+  <img src="WhatsApp Image 2025-08-20 at 3.57.12 PM (5).jpeg" alt="Recuerdo 3"> 
+  <img src="WhatsApp Image 2025-08-20 at 3.57.12 PM (6).jpeg" alt="Recuerdo 4"> 
+  <img src="WhatsApp Image 2025-08-20 at 3.57.12 PM (1).jpeg" alt="Recuerdo 5">
+  <img src="WhatsApp Image 2025-08-20 at 3.57.12 PM.jpeg" alt="Recuerdo 6">
+  <img src="WhatsApp Image 2025-08-20 at 3.57.121 PM.jpeg" alt="Recuerdo 7"> 
+</div>
+
+<!-- Contador y mensaje -->
+<div style="text-align:center;">
+ <p style="color:#b3124c; font-family:Georgia; font-size:1.3rem; margin:20px auto; max-width:800px;">
+Zoe es una Mujer super maravillosa que no tiene comparacion a alguna,es super especial como es y no tiene nada que envidiarle a nadie,ella es super fabulosa  y hermosa, no solo con su maravilloso cuerpo, sino con quien es en verdad,su cuerpo es tan especial que tiene unos ojitos tan brillantes y bonitos que te quedas perdidamente perdido en el universo que se refleja ente ellos,su preciosa naricita pequeñita con ese hermoso lunar que resalta sobre lo demas,aparte esa sensacion de un beso de nariz a nariz es tan encantador,sus pequeñitas orejitas que son tan tiernas y adorables como ella aumque a veces no me escuchen bien,pero asi es increible💗
+    </p>
+
+
+
+  <div id="mensajeAmor">💌 Eres lo mejor que me pasó en la vida 💌</div>
+
+  <p style="color:#b3124c; font-family:Georgia; font-size:1.3rem; margin-bottom:10px;">
+    ⏳ Mi amor, este es el tiempo que llevamos juntos... 💖
+  </p>
+  <div id="contador">💘 Han pasado 0 días, 0 horas, 0 minutos y 0 segundos 💘</div>
+</div>
+
+<!-- Poema -->
+<div id="poema"></div>
+
+<p style="color:#b3124c; font-family:Georgia; font-size:1.3rem; margin:20px auto; max-width:800px;">
+Mi princesa tiene unos cachetitos muy bonitos, muy  mordibles y besables, y un cuello igualmente muy besable  que le da cosita a mi princesa,mi novia hermosa tiene unas grandiosas y suculentas shishis que han de estar bien ricas y unas nalguitas muy grandes, y no olvidar a mi novia cosquilluda que también a de ser igual de maravilloso y que igual amo, y si mi bebé, siempre sin importar que te voy a amar sin dudarlo💗
+ </p>
+
+
+
+<!-- Línea del tiempo -->
+<div class="timeline">
+  <div class="evento">💞 Aquel 6 de Noviembre del 2024 nos conocimos💞.</div>
+  <div class="evento">💋 Nuestro primer beso,es inolvidable💋.</div>
+  <div class="evento">💗 Esa primera salida que tuvimos fue grandiosa💗.</div>
+  <div class="evento">✨ Actualmente seguimos formando nuestro amor✨</div>
+</div>
+
+ <p style="color:#b3124c; font-family:Georgia; font-size:1.3rem; margin:20px auto; max-width:800px;">
+Mi niña es increíble en cada parte de ella,sin dudas es la mejor de todo el universo, ella tiene una frentesita tan bonita y tan besable que me encanta besar, unas cejitas y pestañas bonitas que aunque ella se queja de ellas, son tan maravillosa por qué son de ella, siempre será mi universo entero y cada lunar que tiene es una estrella que llena de luz mi vida, y si,hay momentos fríos, pero la calides de sus brazos y lo ardiente de sus labios hacen que cualquier situación fea tenga un lado bueno,y bonito💗💗
+    </p>
+
+
+<!-- Carta -->
+<div class="sobre-container">
+  <div class="sobre" id="sobre">
+    <div class="carta">
+      <h2>💌 Para mi hermosa Zoe</h2>
+      Mi amor, cada día contigo es un regalo que aprecio tanto.<br>
+          Gracias por llenar mi vida de luz, ternura y sonrisas.<br>
+          Eres mi todo, y siempre lo serás 💖
+      <p style="margin-top:15px;">Con todo mi corazón,<br> Tu amor💗.</p>
+    </div>
+  </div>
+  <p style="color:#b3124c; font-family:Georgia; margin-top:20px; font-size:1.1rem;">
+    💌 Haz clic en el sobre para leer mi carta
+  </p>
+</div>
+
+ <p style="color:#b3124c; font-family:Georgia; font-size:1.3rem; margin:20px auto; max-width:800px;">
+Tiene un hermoso cabello rizado y suavecito que es irresistible no acariciar y amar, y un exquisito olor que no puedes olvidar en años, y un sabor tan maravilloso que de la nada llega a mi cuando más la extrañas y a mí me pasa a diario, hasta en mis sueños no puedo estar sin ella,es inolvidable y inrresistible y no hay ningun momento que no pience en ella, siempre la amo y siempre te amare mi princesa💖
+</p>
+
+
+<!-- Polaroid -->
+<div class="polaroid-container">
+  <div class="polaroid">
+    <img src="WhatsApp Image 2025-08-23 at 3.21.55 PM (1).jpeg" alt="Recuerdo A">
+    <p>Esos hermosos ojitos😍</p>
+  </div>
+ <div class="polaroid">
+    <img src="WhatsApp Image 2025-08-23 at 3.21.55 PM (2).jpeg" alt="Recuerdo A">
+    <p>Tu ternura🥺</p>
+  </div>
+<div class="polaroid">
+    <img src="WhatsApp Image 2025-08-23 at 2.54.04 PM (1).jpeg" alt="Recuerdo B">
+    <p>Tu bella sonrisa💕</div>
+
+ <div class="polaroid">
+    <img src="WhatsApp Image 2025-08-23 at 2.54.05 PM.jpeg" alt="Recuerdo A">
+    <p>Todo es hermoso en ti💖</p>
+  </div>
+<div class="polaroid">
+    <img src="WhatsApp Image 2025-08-23 at 3.21.55 PM.jpeg" alt="Recuerdo A">
+    <p>Todo de ti🥰</p>
+  </div>
+
+    <div class="polaroid">
+    <img src="WhatsApp Image 2025-08-23 at 2.54.04 PM.jpeg" alt="Recuerdo C">
+    <p>Una hermosa carita✨</p>
+  </div>
+</div>
+
+
+ <p style="color:#b3124c; font-family:Georgia; font-size:1.3rem; margin:20px auto; max-width:800px;">
+Sus manitas son tan pequeñas y chuequitas que las  hacen tan únicas e inigualables, tiene una cinturita tan pequeña que sorprende y que me encanta agarrarla, ay y unos pequeñitos piecitos adorables,y no olvidar de     esa pancita tan bonita que tiene por qué eres mi flaquita hermosa❣️
+</p>
+
+
+<!-- Mensaje Final -->
+<div class="final">
+  <h2>💖 Zoe, eres el amor de mi vida 💖</h2>
+  <p>Gracias por ser mi compañera, mi luz y mi razón de sonreír cada día...</p>
+</div>
+
+<script>
+  // --- Brillitos ---
+  function crearBrillo() {
+    const brillo = document.createElement("div");
+    brillo.classList.add("brillo");
+    brillo.style.left = Math.random() * 100 + "vw";
+    brillo.style.animationDuration = (Math.random() * 5 + 5) + "s";
+    document.body.appendChild(brillo);
+    setTimeout(() => { brillo.remove(); }, 10000);
+  }
+  setInterval(crearBrillo, 800);
+
+  // --- Corazones ---
+  function crearCorazon() {
+    const corazon = document.createElement("div");
+    corazon.classList.add("corazon");
+    corazon.style.left = Math.random() * 100 + "vw";
+    corazon.style.fontSize = (Math.random() * 20 + 10) + "px";
+    corazon.innerText = "💖";
+    document.body.appendChild(corazon);
+    setTimeout(() => { corazon.remove(); }, 6000);
+  }
+  setInterval(crearCorazon, 800);
+
+  // --- Tulipanes flotando ---
+  function crearTulipan() {
+    const tulipan = document.createElement("div");
+    tulipan.style.position = "fixed";
+    tulipan.style.top = "-50px";
+    tulipan.style.left = Math.random() * 100 + "vw";
+    tulipan.style.fontSize = (Math.random() * 30 + 20) + "px";
+    tulipan.style.zIndex = 0;
+    tulipan.style.opacity = 0.8;
+    tulipan.textContent = "🌷";
+    document.body.appendChild(tulipan);
+
+    const duracion = Math.random() * 5 + 5;
+    tulipan.animate([
+      { transform: `translateY(0) rotate(0deg)`, opacity: 0.8 },
+      { transform: `translateY(110vh) rotate(${Math.random()*360}deg)`, opacity: 0 }
+    ], { duration: duracion * 1000, easing: 'linear' });
+
+    setTimeout(() => tulipan.remove(), duracion * 1000);
+  }
+  setInterval(crearTulipan, 1500);
+
+  // --- Frases ---
+  const frases = [
+    "Amar no es mirarse el uno al otro; es mirar juntos en la misma dirección.",
+    "Eres el sueño más bonito que la vida me permitió soñar.",
+    "Cada día te quiero más que ayer, pero menos que mañana.",
+    "El amor verdadero no tiene final feliz, porque nunca termina.",
+    "El amor es glorioso porque es contigo."
+  ];
+  let i = 0, j = 0, actual = "", borrando = false;
+  function escribir() {
+    const div = document.getElementById("frase");
+    if (!borrando && j <= frases[i].length) {
+      actual = frases[i].substring(0, j++);
+      div.textContent = actual;
+    } else if (borrando && j >= 0) {
+      actual = frases[i].substring(0, j--);
+      div.textContent = actual;
+    }
+    if (j === frases[i].length + 1) {
+      borrando = true;
+      setTimeout(escribir, 1500);
+      return;
+    } else if (j < 0) {
+      borrando = false;
+      i = (i + 1) % frases.length;
+    }
+    setTimeout(escribir, borrando ? 50 : 100);
+  }
+  escribir();
+
+  // --- Carrusel ---
+  let indice = 0;
+  const imagenes = document.querySelectorAll(".carrusel img");
+  function cambiarImagen() {
+    imagenes[indice].classList.remove("active");
+    indice = (indice + 1) % imagenes.length;
+    imagenes[indice].classList.add("active");
+  }
+  setInterval(cambiarImagen, 4000);
+
+  // --- Contador ---
+  const inicio = new Date("2024-11-06T01:05:00");
+  function actualizarContador() {
+    const ahora = new Date();
+    let diff = Math.floor((ahora - inicio) / 1000);
+    const dias = Math.floor(diff / (3600*24));
+    diff %= 3600*24;
+    const horas = Math.floor(diff / 3600);
+    diff %= 3600;
+    const minutos = Math.floor(diff / 60);
+    const segundos = diff % 60;
+    document.getElementById("contador").textContent =
+      `💘 Llevamos ${dias} días, ${horas} horas, ${minutos} minutos y ${segundos} segundos compartiendo este amor infinito 💘`;
+  }
+  setInterval(actualizarContador, 1000);
+  actualizarContador();
+
+  // --- Mensajes románticos ---
+  const mensajes = [
+    "Eres mi razón de sonreír 💖",
+    "Contigo todo es más bonito 🌸",
+    "Eres mi lugar favorito en el mundo ✨",
+    "Tu amor me hace invencible 💕",
+    "Cada segundo contigo es magia 🌹"
+  ];
+  function cambiarMensaje() {
+    const m = mensajes[Math.floor(Math.random() * mensajes.length)];
+    document.getElementById("mensajeAmor").textContent = m;
+  }
+  setInterval(cambiarMensaje, 5000);
+  cambiarMensaje();
+
+  // --- Poema ---
+  const versos = [
+    "Tu sonrisa ilumina hasta mis días más grises.",
+    "Amarte es el viaje más hermoso de mi vida.",
+    "En tu abrazo encontré mi lugar en el mundo.",
+    "Tú eres mi hoy, mi mañana y mi siempre.",
+    "El amor es glorioso porque es contigo."
+  ];
+  let v = 0;
+  function mostrarVerso() {
+    const div = document.getElementById("poema");
+    div.classList.remove("visible");
+    setTimeout(() => {
+      div.textContent = versos[v];
+      div.classList.add("visible");
+      v = (v + 1) % versos.length;
+    }, 1000);
+  }
+  mostrarVerso();
+  setInterval(mostrarVerso, 4000);
+
+  // --- Carta ---
+  const sobre = document.getElementById("sobre");
+  sobre.addEventListener("click", () => {
+    sobre.classList.toggle("abierto");
+  });
+
+  // --- Flores con scroll ---
+  const floresContainer = document.getElementById("flores");
+  window.addEventListener("scroll", () => {
+    if (Math.random() > 0.7) { // limitar cantidad
+      const flor = document.createElement("div");
+      flor.classList.add("flor");
+      flor.textContent = "🌸";
+      const scrollY = window.scrollY;
+      flor.style.top = scrollY + Math.random() * 50 + "px";
+      flor.style.left = Math.random() * 90 + "vw";
+      floresContainer.appendChild(flor);
+      setTimeout(() => { flor.classList.add("visible"); }, 50);
+      setTimeout(() => flor.remove(), 6000);
+    }
+  });
+
+</script>
+</body>
+</html>
